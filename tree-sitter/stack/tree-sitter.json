@@ -1,0 +1,13 @@
+{
+  "grammars": [
+    {
+      "name": "stack",
+      "scope": "source.stack",
+      "path": ".",
+      "file-types": ["prg", "hdl", "rpt"],
+      "highlights": "../../languages/stack/highlights.scm"
+    }
+  ],
+  "metadata": { "version": "0.1.0" },
+  "bindings": {}
+}

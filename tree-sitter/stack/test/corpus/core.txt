@@ -106,7 +106,8 @@ for (var i = 0; i < 3; i++) { items[i] += 2; }
       (map
         (pair
           (identifier)
-          (string)))))
+          (string
+            (sql_word))))))
   (for_statement
     (keyword)
     (keyword)
@@ -237,9 +238,13 @@ var quoted = "escaped \" text";
     (keyword)
     (variable_declarator
       (identifier)
-      (string)))
+      (string
+        (sql_word)
+        (sql_word))))
   (variable_declaration
     (keyword)
     (variable_declarator
       (identifier)
-      (string))))
+      (string
+        (sql_word)
+        (sql_word)))))

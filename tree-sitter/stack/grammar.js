@@ -1,5 +1,7 @@
-const kw = ($, ...words) => alias(token(prec(2, new RegExp(words.map(w => [...w].map(c => c.toLowerCase() !== c.toUpperCase() ? `[${c.toLowerCase()}${c.toUpperCase()}]` : c).join('')).join('|')))), $.keyword);
+const caseInsensitive = words => new RegExp(words.map(w => [...w].map(c => c.toLowerCase() !== c.toUpperCase() ? `[${c.toLowerCase()}${c.toUpperCase()}]` : c).join('')).join('|'));
+const kw = ($, ...words) => alias(token(prec(2, caseInsensitive(words))), $.keyword);
 const list = r => seq(r, repeat(seq(',', r)), optional(','));
+
 module.exports = grammar({
  name: 'stack',
  extras: $ => [/[ \t\r\n\v]/, $.comment],
@@ -38,7 +40,38 @@ module.exports = grammar({
  date: $ => token(prec(3, /[0-9]{2}\.[0-9]{2}\.[0-9]{4}/)),
  time: $ => token(prec(3, /[0-9]{2}:[0-9]{2}(?::[0-9]{2})?/)),
  number: $ => /(?:0[xX][0-9a-fA-F]+|[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)/,
- string: $ => token(choice(/"([^"\\\n]|\\.)*"/, /'([^'\\\n]|\\.)*'/, /`([^`]|``)*`/)),
+ string: $ => choice(
+  token(/'([^'\\\n]|\\.)*'/),
+  seq('"', repeat(choice(
+   $._sql_fragment,
+   alias(token.immediate(/--(?:[^"\\\r\n]|\\[^\n])*/), $.sql_comment),
+   token.immediate(/\\[^\n]/),
+   token.immediate(prec(1, /[ \t\r\v]+/)),
+   token.immediate(/[^"\\\n\p{L}\p{M}\p{N}_]/),
+  )), token.immediate('"')),
+  seq('`', repeat(choice(
+   $._sql_fragment,
+   alias(token.immediate(/--(?:[^`\r\n]|``)*/), $.sql_comment),
+   token.immediate('``'),
+   token.immediate(prec(1, /[ \t\r\n\v]+/)),
+   token.immediate(/[^`\p{L}\p{M}\p{N}_]/),
+  )), token.immediate('`')),
+ ),
+ _sql_fragment: $ => choice(
+  $.sql_number, $.sql_word, $.sql_stack_reference, $.sql_parameter,
+  // Keep Stack's comment extras from consuming string content and the closing quote.
+  token.immediate(prec(1, /[#/]/)),
+  // PostgreSQL cast operators must not be mistaken for named parameters.
+  token.immediate('::'),
+ ),
+ sql_number: $ => token.immediate(/0(?:[xX][0-9a-fA-F]+|[bB][01]+|[oO][0-7]+)|(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?/),
+ sql_word: $ => token.immediate(/[\p{L}\p{M}\p{N}_]+/),
+ sql_stack_reference: $ => token.immediate(prec(1, choice(
+  /~[^~"`\\\r\n]+~/,
+  /#[\p{L}\p{M}\p{N}_]+/,
+  seq(caseInsensitive(['stack']), '.', /[\p{L}\p{M}\p{N}_]+|\[[\p{L}\p{M}\p{N}_ \t]+\]/),
+ ))),
+ sql_parameter: $ => token.immediate(/[:@][\p{L}\p{M}\p{N}_]+/),
  boolean: $ => kw($, 'true','истина','false','ложь'),
  null: $ => kw($, 'null','nil','нуль'),
  parenthesized_expression: $ => seq('(', $._expression, ')'),

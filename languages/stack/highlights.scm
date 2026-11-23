@@ -2,6 +2,17 @@
 (identifier) @variable
 (number) @number
 (string) @string
+; SQL vocabulary from the VS Code Stack grammar, matched against whole words.
+((sql_word) @keyword
+ (#match? @keyword "(?i)^(as|on|constraint|database|index|trigger|view|table|use|go|into|exec|execute|openquery|values|where|group|having|set|insert|select|delete|update|truncate|create|from|with|declare|union|all|inner|left|right|join|outer|cross|apply|pivot|unpivot|order|over|by|in|ties|fetch|next|rows|last|first|nulls|null|is|partition|lateral|true|false)$"))
+((sql_word) @keyword
+ (#match? @keyword "(?i)^(if|case|then|when|else|end|begin|like|or|and|between|not|exists|top|distinct|limit|desc|asc|concatenate|convert|lower|substring|translate|trim|upper)$"))
+((sql_word) @keyword
+ (#match? @keyword "(?i)^(smallint|integer|bigint|decimal|numeric|real|smallserial|serial|bigserial|money|varchar|character|char|text|bytea|timestamp|date|time|interval|boolean|enum|point|line|lseg|box|path|polygon|circle|cidr|inet|macaddr|macaddr8|tsvector|tsquery|uuid|xml|json|jsonb|jsonpath|array|composite|int4range|int8range|numrange|tsrange|tstzrange|daterange|oid|regproc|regprocedure|regoper|regoperator|regclass|regtype|regrole|regnamespace|regconfig|regdictionary|any|anyelement|anyarray|anynonarray|anyenum|anyrange|cstring|internal|language_handler|fdw_handler|record|void|opaque)$"))
+(sql_number) @number
+(sql_comment) @comment
+(sql_stack_reference) @keyword
+(sql_parameter) @variable.parameter
 (boolean) @boolean
 (null) @constant
 (function_declaration name: (qualified_name) @function)
