@@ -2,6 +2,7 @@
 (identifier) @variable
 (number) @number
 (string) @string
+(template_string) @string
 ; SQL vocabulary from the VS Code Stack grammar, matched against whole words.
 ((sql_word) @keyword
  (#match? @keyword "(?i)^(as|on|constraint|database|index|trigger|view|table|use|go|into|exec|execute|openquery|values|where|group|having|set|insert|select|delete|update|truncate|create|from|with|declare|union|all|inner|left|right|join|outer|cross|apply|pivot|unpivot|order|over|by|in|ties|fetch|next|rows|last|first|nulls|null|is|partition|lateral|true|false)$"))

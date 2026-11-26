@@ -62,19 +62,54 @@ module.exports = grammar({
   choice(
    seq('"', repeat(choice(
     $.template_substitution,
-    alias(token.immediate(/[^"\\$]+/), $.template_text),
+    $._template_sql_fragment,
+    $._template_double_sql_comment,
+    alias(token.immediate(prec(1, /[ \t\r\n\v]+/)), $.template_text),
+    alias(token.immediate(/[^"\\$\p{L}\p{M}\p{N}_]/), $.template_text),
     alias(token.immediate(/\\[^\n]/), $.escape_sequence),
     alias(token.immediate('$'), $.template_text),
    )), token.immediate('"')),
    seq('`', repeat(choice(
     $.template_substitution,
-    alias(token.immediate(/[^`$]+/), $.template_text),
+    $._template_sql_fragment,
+    $._template_backtick_sql_comment,
+    alias(token.immediate(prec(1, /[ \t\r\n\v]+/)), $.template_text),
+    alias(token.immediate(/[^`$\p{L}\p{M}\p{N}_]/), $.template_text),
     alias(token.immediate('``'), $.escape_sequence),
     alias(token.immediate('$'), $.template_text),
    )), token.immediate('`')),
   ),
  ),
  template_substitution: $ => seq(token.immediate('${'), $._expression, '}'),
+ // SQL tokens must stop before interpolation, including inside table references.
+ _template_sql_fragment: $ => choice(
+  $.sql_number, $.sql_word, $.sql_parameter,
+  alias(token.immediate(prec(1, choice(
+   /~[^~"`\\$\r\n]+~/,
+   /#[\p{L}\p{M}\p{N}_]+/,
+   seq(caseInsensitive(['stack']), '.', /[\p{L}\p{M}\p{N}_]+|\[[\p{L}\p{M}\p{N}_ \t]+\]/),
+  ))), $.sql_stack_reference),
+  token.immediate(prec(1, /[#/]/)),
+  token.immediate('::'),
+ ),
+ _template_double_sql_comment: $ => prec.right(seq(
+  alias(token.immediate('--'), $.sql_comment),
+  repeat(choice(
+   $.template_substitution,
+   alias(token.immediate(prec(2, /[^"\\$\r\n]+/)), $.sql_comment),
+   alias(token.immediate(/\\[^\n]/), $.escape_sequence),
+   alias(token.immediate('$'), $.sql_comment),
+  )),
+ )),
+ _template_backtick_sql_comment: $ => prec.right(seq(
+  alias(token.immediate('--'), $.sql_comment),
+  repeat(choice(
+   $.template_substitution,
+   alias(token.immediate(prec(2, /[^`$\r\n]+/)), $.sql_comment),
+   alias(token.immediate('``'), $.escape_sequence),
+   alias(token.immediate('$'), $.sql_comment),
+  )),
+ )),
  _sql_fragment: $ => choice(
   $.sql_number, $.sql_word, $.sql_stack_reference, $.sql_parameter,
   // Keep Stack's comment extras from consuming string content and the closing quote.

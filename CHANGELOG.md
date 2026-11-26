@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore embedded SQL highlighting in tagged template strings while preserving substitutions in SQL references and comments.
+
 - Fix resource and dictionary highlighting for Cyrillic and other Unicode XML names.
 
 The first Stack lang extension for Zed is in development.

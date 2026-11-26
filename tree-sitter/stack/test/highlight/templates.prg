@@ -5,14 +5,14 @@ var query = t`${command.format("SampleTable")} where "FieldOne" = :1 ${condition
 //                      ^ function.method
 //                              ^ string
 //                                           ^ punctuation.special
-//                                             ^ string
+//                                             ^ keyword
 //                                                                     ^ variable
 
 var text = T"hello ${user.name} end";
 //           ^ string
 //                   ^ variable
 //                        ^ property
-//                              ^ string
+//                              ^ keyword
 
 var nested = т`${build(@{key: t"${value}"})}`;
 //               ^ function

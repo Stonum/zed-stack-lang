@@ -1671,12 +1671,36 @@
                         "name": "template_substitution"
                       },
                       {
+                        "type": "SYMBOL",
+                        "name": "_template_sql_fragment"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_template_double_sql_comment"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "IMMEDIATE_TOKEN",
+                          "content": {
+                            "type": "PREC",
+                            "value": 1,
+                            "content": {
+                              "type": "PATTERN",
+                              "value": "[ \\t\\r\\n\\v]+"
+                            }
+                          }
+                        },
+                        "named": true,
+                        "value": "template_text"
+                      },
+                      {
                         "type": "ALIAS",
                         "content": {
                           "type": "IMMEDIATE_TOKEN",
                           "content": {
                             "type": "PATTERN",
-                            "value": "[^\"\\\\$]+"
+                            "value": "[^\"\\\\$\\p{L}\\p{M}\\p{N}_]"
                           }
                         },
                         "named": true,
@@ -1735,12 +1759,36 @@
                         "name": "template_substitution"
                       },
                       {
+                        "type": "SYMBOL",
+                        "name": "_template_sql_fragment"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_template_backtick_sql_comment"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "IMMEDIATE_TOKEN",
+                          "content": {
+                            "type": "PREC",
+                            "value": 1,
+                            "content": {
+                              "type": "PATTERN",
+                              "value": "[ \\t\\r\\n\\v]+"
+                            }
+                          }
+                        },
+                        "named": true,
+                        "value": "template_text"
+                      },
+                      {
                         "type": "ALIAS",
                         "content": {
                           "type": "IMMEDIATE_TOKEN",
                           "content": {
                             "type": "PATTERN",
-                            "value": "[^`$]+"
+                            "value": "[^`$\\p{L}\\p{M}\\p{N}_]"
                           }
                         },
                         "named": true,
@@ -1805,6 +1853,229 @@
           "value": "}"
         }
       ]
+    },
+    "_template_sql_fragment": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "sql_number"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "sql_word"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "sql_parameter"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "IMMEDIATE_TOKEN",
+            "content": {
+              "type": "PREC",
+              "value": 1,
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "PATTERN",
+                    "value": "~[^~\"`\\\\$\\r\\n]+~"
+                  },
+                  {
+                    "type": "PATTERN",
+                    "value": "#[\\p{L}\\p{M}\\p{N}_]+"
+                  },
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "PATTERN",
+                        "value": "[sS][tT][aA][cC][kK]"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "."
+                      },
+                      {
+                        "type": "PATTERN",
+                        "value": "[\\p{L}\\p{M}\\p{N}_]+|\\[[\\p{L}\\p{M}\\p{N}_ \\t]+\\]"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "named": true,
+          "value": "sql_stack_reference"
+        },
+        {
+          "type": "IMMEDIATE_TOKEN",
+          "content": {
+            "type": "PREC",
+            "value": 1,
+            "content": {
+              "type": "PATTERN",
+              "value": "[#/]"
+            }
+          }
+        },
+        {
+          "type": "IMMEDIATE_TOKEN",
+          "content": {
+            "type": "STRING",
+            "value": "::"
+          }
+        }
+      ]
+    },
+    "_template_double_sql_comment": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "IMMEDIATE_TOKEN",
+              "content": {
+                "type": "STRING",
+                "value": "--"
+              }
+            },
+            "named": true,
+            "value": "sql_comment"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "template_substitution"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "IMMEDIATE_TOKEN",
+                    "content": {
+                      "type": "PREC",
+                      "value": 2,
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[^\"\\\\$\\r\\n]+"
+                      }
+                    }
+                  },
+                  "named": true,
+                  "value": "sql_comment"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "IMMEDIATE_TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "\\\\[^\\n]"
+                    }
+                  },
+                  "named": true,
+                  "value": "escape_sequence"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "IMMEDIATE_TOKEN",
+                    "content": {
+                      "type": "STRING",
+                      "value": "$"
+                    }
+                  },
+                  "named": true,
+                  "value": "sql_comment"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "_template_backtick_sql_comment": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "IMMEDIATE_TOKEN",
+              "content": {
+                "type": "STRING",
+                "value": "--"
+              }
+            },
+            "named": true,
+            "value": "sql_comment"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "template_substitution"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "IMMEDIATE_TOKEN",
+                    "content": {
+                      "type": "PREC",
+                      "value": 2,
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[^`$\\r\\n]+"
+                      }
+                    }
+                  },
+                  "named": true,
+                  "value": "sql_comment"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "IMMEDIATE_TOKEN",
+                    "content": {
+                      "type": "STRING",
+                      "value": "``"
+                    }
+                  },
+                  "named": true,
+                  "value": "escape_sequence"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "IMMEDIATE_TOKEN",
+                    "content": {
+                      "type": "STRING",
+                      "value": "$"
+                    }
+                  },
+                  "named": true,
+                  "value": "sql_comment"
+                }
+              ]
+            }
+          }
+        ]
+      }
     },
     "_sql_fragment": {
       "type": "CHOICE",
