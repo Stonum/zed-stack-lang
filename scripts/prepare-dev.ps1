@@ -1,46 +1,61 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$source = Join-Path $root 'tree-sitter/stack'
-$repo = Join-Path $root '.local/stack-grammar.git'
-$checkout = Join-Path $root 'grammars/stack'
+$nl = [Environment]::NewLine
 
 function Invoke-SnapshotGit {
     & git @args
     if ($LASTEXITCODE -ne 0) {
-        throw "Git failed while preparing the Stack grammar snapshot (exit code $LASTEXITCODE)."
+        throw "Git failed while preparing a grammar snapshot (exit code $LASTEXITCODE)."
     }
 }
 
-if (!(Test-Path -LiteralPath (Join-Path $repo 'HEAD'))) {
-    Invoke-SnapshotGit init --quiet --bare $repo
-}
-$snapshot = @('-C', $source, "--git-dir=$repo", "--work-tree=$source")
-Invoke-SnapshotGit @snapshot -c core.autocrlf=false add --all -- grammar.js src test
-$tree = Invoke-SnapshotGit @snapshot write-tree
-$rev = & git @snapshot rev-parse --verify --quiet HEAD
-if ($LASTEXITCODE -ne 0 -or (Invoke-SnapshotGit @snapshot rev-parse 'HEAD^{tree}') -ne $tree) {
-    $parent = if ($rev) { @('-p', $rev) } else { @() }
-    $rev = Invoke-SnapshotGit @snapshot -c 'user.name=Local grammar snapshot' -c 'user.email=local@example.invalid' commit-tree $tree @parent -m 'Snapshot Stack grammar'
-    Invoke-SnapshotGit @snapshot update-ref HEAD $rev
-}
-
-$uri = ([System.Uri]($repo.Replace('\', '/') + '/')).AbsoluteUri.TrimEnd('/')
 $manifestPath = Join-Path $root 'extension.toml'
-$manifest = [System.IO.File]::ReadAllText((Join-Path $root 'extension.toml.in'))
-$manifest = $manifest.TrimEnd() + @"
+$manifest = [System.IO.File]::ReadAllText((Join-Path $root 'extension.toml.in')).TrimEnd()
+foreach ($language in @('stack', 'xml')) {
+    $source = Join-Path $root "tree-sitter/$language"
+    $repo = Join-Path $root ".local/$language-grammar.git"
+    $checkout = Join-Path $root "grammars/$language"
+    if (!(Test-Path -LiteralPath (Join-Path $repo 'HEAD'))) {
+        Invoke-SnapshotGit init --quiet --bare $repo
+    }
+    $snapshot = @('-C', $source, "--git-dir=$repo", "--work-tree=$source")
+    $paths = if ($language -eq 'stack') { @('grammar.js', 'src', 'test') } else { @('common', 'xml', 'dtd', 'test', 'tree-sitter.json', 'LICENSE') }
+    $exclude = @(':(glob,exclude)**/*.obj', ':(glob,exclude)**/*.lib', ':(glob,exclude)**/*.exp', ':(glob,exclude)**/*.wasm')
+    Invoke-SnapshotGit @snapshot -c core.autocrlf=false add --all -- @paths @exclude
+    $tree = Invoke-SnapshotGit @snapshot write-tree
+    $rev = & git @snapshot rev-parse --verify --quiet HEAD
+    if ($LASTEXITCODE -ne 0 -or (Invoke-SnapshotGit @snapshot rev-parse 'HEAD^{tree}') -ne $tree) {
+        $parent = if ($rev) { @('-p', $rev) } else { @() }
+        $rev = Invoke-SnapshotGit @snapshot -c 'user.name=Local grammar snapshot' -c 'user.email=local@example.invalid' commit-tree $tree @parent -m "Snapshot $language grammar"
+        Invoke-SnapshotGit @snapshot update-ref HEAD $rev
+    }
 
+    $uri = ([System.Uri]($repo.Replace('\', '/') + '/')).AbsoluteUri.TrimEnd('/')
+    $manifest += $nl + $nl + "[grammars.$language]" + $nl
+    $manifest += ('repository = "{0}"' -f $uri) + $nl + ('rev = "{0}"' -f $rev)
+    if ($language -eq 'xml') { $manifest += $nl + 'path = "xml"' }
 
-[grammars.stack]
-repository = "$uri"
-rev = "$rev"
-"@ + "`n"
-
-# Native Tree-sitter tests from older checkouts may have left build files here.
-if ((Test-Path -LiteralPath $checkout) -and !(Test-Path -LiteralPath (Join-Path $checkout '.git'))) {
-    $backup = Join-Path $root ('.local/previous-stack-grammar-' + [guid]::NewGuid().ToString('N'))
-    Move-Item -LiteralPath $checkout -Destination $backup
-    Write-Output "Moved previous grammar directory to: $backup"
+    # Zed refuses to reuse a checkout cloned from a different repository.
+    $origin = if (Test-Path -LiteralPath (Join-Path $checkout '.git')) {
+        & git -C $checkout config --get remote.origin.url
+    } else { $null }
+    if ((Test-Path -LiteralPath $checkout) -and $origin -ne $uri) {
+        $backup = Join-Path $root (".local/previous-$language-grammar-" + [guid]::NewGuid().ToString('N'))
+        $compiled = Join-Path $root "grammars/$language.wasm"
+        # Verify all move targets remain inside this extension checkout.
+        foreach ($target in @($checkout, $backup, $compiled)) {
+            $absolute = [System.IO.Path]::GetFullPath($target)
+            if (!$absolute.StartsWith($root + [System.IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase)) {
+                throw "Unexpected grammar migration path: $absolute"
+            }
+        }
+        Move-Item -LiteralPath $checkout -Destination $backup
+        if (Test-Path -LiteralPath $compiled) {
+            Move-Item -LiteralPath $compiled -Destination ($backup + '.wasm')
+        }
+        Write-Output "Moved previous grammar directory to: $backup"
+    }
 }
 
-[System.IO.File]::WriteAllText($manifestPath, $manifest)
+[System.IO.File]::WriteAllText($manifestPath, $manifest + $nl)
 Write-Output "Install dev extension from: $root"

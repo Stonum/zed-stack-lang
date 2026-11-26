@@ -1,0 +1,33 @@
+{
+  "grammars": [
+    {
+      "name": "xml",
+      "scope": "source.xml",
+      "path": "xml",
+      "file-types": [
+        "xml",
+        "rx_api",
+        "xdic"
+      ],
+      "highlights": "../../languages/stack-resource/highlights.scm",
+      "external-files": [
+        "common/scanner.h"
+      ]
+    },
+    {
+      "name": "dtd",
+      "scope": "source.dtd",
+      "path": "dtd",
+      "file-types": [
+        "dtd"
+      ],
+      "external-files": [
+        "common/scanner.h"
+      ]
+    }
+  ],
+  "metadata": {
+    "version": "0.7.0"
+  },
+  "bindings": {}
+}

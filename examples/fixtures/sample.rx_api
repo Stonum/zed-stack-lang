@@ -1,1 +1,9 @@
-<resources><item name="Пример" value="1"/></resources>
+<?xml version="1.1" encoding="UTF-8"?>
+<Resource>
+   <APIBrowser Имя="Счётчики" Имя_выборки="Общий список" Выражение="Получить()">
+      <Поля>
+         <Поле Имя="Объект-Услуга&gt;Номер услуги"/>
+         <Поле Имя="N п/п"/>
+      </Поля>
+   </APIBrowser>
+</Resource>

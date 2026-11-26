@@ -22,12 +22,13 @@ fn main() -> Result<()> {
         Some("test") => grammar(root, "test"),
         Some("queries") => grammar(root, "queries"),
         Some("xml-queries") => grammar(root, "xml-queries"),
+        Some("xml-test") => grammar(root, "xml-test"),
         Some("smoke") => smoke(
             root,
             Path::new(&args.next().ok_or("Expected server executable path")?),
         ),
         _ => Err(
-            "Usage: cargo run -p stack-dev -- <generate|test|queries|xml-queries|smoke SERVER>"
+            "Usage: cargo run -p stack-dev -- <generate|test|queries|xml-test|xml-queries|smoke SERVER>"
                 .into(),
         ),
     }
@@ -60,8 +61,8 @@ fn grammar(root: &Path, action: &str) -> Result<()> {
     }
     let run = |args: &[&str]| -> Result<()> {
         let status = Command::new(&cli)
-            .current_dir(if action == "xml-queries" {
-                root.join(".local/tree-sitter-xml/xml")
+            .current_dir(if action.starts_with("xml-") {
+                root.join("tree-sitter/xml")
             } else {
                 root.join("tree-sitter/stack")
             })
@@ -73,13 +74,14 @@ fn grammar(root: &Path, action: &str) -> Result<()> {
         Ok(())
     };
     match action {
+        "xml-test" => run(&["test"]),
         "xml-queries" => {
             for language in ["stack-resource", "stack-dictionary"] {
                 for query in ["highlights", "brackets", "indents", "outline"] {
                     run(&[
                         "query",
-                        &format!("../../../languages/{language}/{query}.scm"),
-                        "../../../examples/fixtures/sample.rx_api",
+                        &format!("../../languages/{language}/{query}.scm"),
+                        "../../examples/fixtures/sample.rx_api",
                         "--quiet",
                     ])?;
                 }

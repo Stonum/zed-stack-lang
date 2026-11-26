@@ -1,0 +1,107 @@
+================================================================================
+Resource with Cyrillic attributes, XML entities and punctuation
+:language(xml)
+================================================================================
+<?xml version="1.1" encoding="UTF-8"?>
+<Resource>
+  <APIBrowser Имя="Счётчики.Типы" Имя_выборки="Общий список" Выражение="Получить()">
+    <Поля><Поле Имя="Объект-Услуга&gt;Номер услуги"/><Поле Имя="N п/п"/></Поля>
+  </APIBrowser>
+</Resource>
+--------------------------------------------------------------------------------
+
+(document
+  (prolog
+    (XMLDecl
+      (VersionNum)
+      (EncName)))
+  (element
+    (STag
+      (Name))
+    (content
+      (CharData)
+      (element
+        (STag
+          (Name)
+          (Attribute
+            (Name)
+            (AttValue))
+          (Attribute
+            (Name)
+            (AttValue))
+          (Attribute
+            (Name)
+            (AttValue)))
+        (content
+          (CharData)
+          (element
+            (STag
+              (Name))
+            (content
+              (element
+                (EmptyElemTag
+                  (Name)
+                  (Attribute
+                    (Name)
+                    (AttValue
+                      (EntityRef
+                        (Name))))))
+              (element
+                (EmptyElemTag
+                  (Name)
+                  (Attribute
+                    (Name)
+                    (AttValue)))))
+            (ETag
+              (Name)))
+          (CharData))
+        (ETag
+          (Name)))
+      (CharData))
+    (ETag
+      (Name))))
+
+================================================================================
+Unicode names in elements, attributes, namespaces and references
+:language(xml)
+================================================================================
+<Ресурс xmlns:я="urn:пример"><я:Ёж е́="&сущность;">&#x41;</я:Ёж><𐀀 Имя="Юникод"/></Ресурс>
+--------------------------------------------------------------------------------
+
+(document
+  (element
+    (STag
+      (Name)
+      (Attribute
+        (Name)
+        (AttValue)))
+    (content
+      (element
+        (STag
+          (Name)
+          (Attribute
+            (Name)
+            (AttValue
+              (EntityRef
+                (Name)))))
+        (content
+          (CharRef))
+        (ETag
+          (Name)))
+      (element
+        (EmptyElemTag
+          (Name)
+          (Attribute
+            (Name)
+            (AttValue)))))
+    (ETag
+      (Name))))
+
+================================================================================
+Distinct non-ASCII names with the same low byte must not match
+:language(xml)
+================================================================================
+<А></Ԑ>
+--------------------------------------------------------------------------------
+
+(ERROR (STag (Name)))

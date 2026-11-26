@@ -10,3 +10,8 @@
 /tree-sitter/stack/parser.obj
 /tree-sitter/stack/parser.lib
 /tree-sitter/stack/parser.exp
+/tree-sitter/xml/**/*.obj
+/tree-sitter/xml/**/*.lib
+/tree-sitter/xml/**/*.exp
+/tree-sitter/xml/**/*.wasm
+/tree-sitter/xml/**/.cache/

@@ -39,11 +39,7 @@ jobs:
         run: |
           cargo install tree-sitter-cli --version =0.25.10 --locked --root .local/tree-sitter-cli
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          git clone https://github.com/tree-sitter-grammars/tree-sitter-xml .local/tree-sitter-xml
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          git -C .local/tree-sitter-xml checkout 5000ae8f22d11fbe93939b05c1e37cf21117162d
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          foreach ($check in @('test','queries','xml-queries')) {
+          foreach ($check in @('test','queries','xml-test','xml-queries')) {
             cargo run --locked -p stack-dev -- $check
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }

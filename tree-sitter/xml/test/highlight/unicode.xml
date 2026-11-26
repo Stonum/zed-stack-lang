@@ -1,0 +1,15 @@
+<Resource>
+    <APIBrowser Имя="Счётчики" Имя_выборки="Общий список"/>
+<!--            ^ property -->
+<!--                 ^ string -->
+<!--                           ^ property -->
+    <Поля>
+<!-- ^ tag -->
+      <Поле Имя="Объект-Услуга&gt;Номер услуги"/>
+<!--   ^ tag -->
+<!--        ^ property -->
+<!--             ^ string -->
+<!--                          ^ constant.builtin -->
+    </Поля>
+<!--  ^ tag -->
+</Resource>

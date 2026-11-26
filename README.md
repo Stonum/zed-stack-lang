@@ -23,7 +23,7 @@ The Rust development tool in `tools/` checks for CLI 0.25.10 in `.local/tree-sit
 
 ## Install the local dev extension
 
-1. On Windows, run this from the repository root. It writes the local `extension.toml` from `extension.toml.in` and pins a Git snapshot of the Stack grammar in `.local/`. The execution policy applies to this PowerShell process only.
+1. On Windows, run this from the repository root. It writes the local `extension.toml` from `extension.toml.in` and pins Git snapshots of the Stack and XML grammars in `.local/`. The execution policy applies to this PowerShell process only.
 
    ```powershell
    powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\prepare-dev.ps1
@@ -31,7 +31,7 @@ The Rust development tool in `tools/` checks for CLI 0.25.10 in `.local/tree-sit
 
 2. Run **zed: install dev extension** and select the **repository root**. If an earlier dev install points at `.local/dev-extension`, install again with the root selected.
 
-Zed loads the extension code and language queries directly from the project. It checks out the Stack and XML grammars under `grammars/` and builds them with the official WASI SDK, which it may download on first use. The editable Stack grammar lives in `tree-sitter/stack/`. After changing it, regenerate the parser and run `prepare-dev.ps1` again. Also rerun the script after editing `extension.toml.in` or moving the checkout. Use **Rebuild** in Zed to pick up changes.
+Zed loads the extension code and language queries directly from the project. It checks out local snapshots of the Stack and XML grammars under `grammars/` and builds them with the official WASI SDK, which it may download on first use. The editable Stack grammar lives in `tree-sitter/stack/`. After changing either grammar, regenerate its parser and run `prepare-dev.ps1` again. Also rerun the script after editing `extension.toml.in` or moving the checkout. Use **Rebuild** in Zed to pick up changes.
 
 For catalog submission, use a published `extension.toml` with a reachable HTTPS URL and pinned Stack grammar revision. A published commit of this repository can supply the grammar with `path = "tree-sitter/stack"`.
 
@@ -73,7 +73,7 @@ Tagged templates (`t"…"`, ``t`…` `` and the Cyrillic `т` prefix) highlight 
 
 Double-quoted and backtick Stack strings highlight SQL keywords, numbers, line comments, parameters and Stack table references. This uses the Stack grammar and works without the standalone SQL extension.
 
-Stack Resource uses LSP ID `stack-resource`, tab size 3; Stack Dictionary uses `stack-dictionary`, tab size 4. Both use the MIT XML grammar pinned in `extension.toml.in`. Upstream highlights and license are retained. No XML-wide suffix is claimed.
+Stack Resource uses LSP ID `stack-resource`, tab size 3; Stack Dictionary uses `stack-dictionary`, tab size 4. Both use the vendored MIT XML grammar in tree-sitter/xml, with Unicode names in attributes and tags supported independently of the runtime locale. Upstream highlights and license are retained. No XML-wide suffix is claimed.
 
 Default suffixes cover rx, rx_api, rxz, rxi, rxe, rx_z in lower/uppercase, plus observed RX_b2b. Other real variants include rx_api_google_auth, RX_SURVEY, rx_zi_gis_dlg and RX_ZI_GIS_temp. Suffixes are literal, not globs. Merge [stack-project.json](examples/stack-project.json) into the Stack project's `.zed/settings.json` for arbitrary rx variants and case. This opt-in glob also matches future rx suffixes; narrow it if your project has unrelated rx files. Explicit tab sizes override user settings.
 
@@ -84,8 +84,7 @@ The project example selects `stack-lang-server` as the sole SQL server for diagn
 Additional native query checks, without npm:
 
 ```powershell
-git clone https://github.com/tree-sitter-grammars/tree-sitter-xml .local/tree-sitter-xml
-git -C .local/tree-sitter-xml checkout 5000ae8f22d11fbe93939b05c1e37cf21117162d
+cargo run --locked -p stack-dev -- xml-test
 cargo run --locked -p stack-dev -- xml-queries
 ```
 

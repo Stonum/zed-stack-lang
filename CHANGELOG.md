@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix resource and dictionary highlighting for Cyrillic and other Unicode XML names.
+
 The first Stack lang extension for Zed is in development.
 
 - Added syntax highlighting, bracket matching, indentation, and outline support for Stack `.prg`, `.hdl`, and `.rpt` files.
