@@ -39,3 +39,11 @@
 (conditional_expression ":" @operator)
 (binary_expression operator: (keyword) @operator)
 (unary_expression (keyword) @operator)
+
+(template_tag) @keyword
+(template_text) @string
+(escape_sequence) @string.escape
+(template_string ["\"" "`"] @string)
+(template_substitution) @embedded
+(template_substitution ["${" "}"] @punctuation.special)
+(call_expression function: (member_expression property: (identifier) @function.method))

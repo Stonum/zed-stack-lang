@@ -65,7 +65,9 @@ When releasing the extension, move the `Unreleased` entries under the new extens
 
 `.prg`, `.hdl`, `.rpt` and uppercase equivalents share Stack syntax. Implemented: case-insensitive Russian/English keywords, functions, classes/methods, declarations, conditionals, loops, exceptions, switch, operator precedence, calls/members/subscripts, collections, numbers/dates/times, quoted and multiline strings, comments, and RPT Form Feed headers/sections. Queries provide highlights, bracket pairs, indentation and outline. Tree-sitter recovery preserves subsequent declarations after malformed statements; missing delimiters may produce ERROR/MISSING nodes while editing.
 
-This first grammar is not a replacement for the LSP parser. Advanced annotations, destructuring, anonymous functions and string interpolation need further coverage. Resources, dictionaries, standalone SQL and snippets are described below; distribution is a later stage.
+This first grammar is not a replacement for the LSP parser. Advanced annotations, destructuring and anonymous functions need further coverage. Resources, dictionaries, standalone SQL and snippets are described below; distribution is a later stage.
+
+Tagged templates (`t"…"`, ``t`…` `` and the Cyrillic `т` prefix) highlight `${…}` as Stack expressions, including nested templates. Template text, expression delimiters, variables and method calls use separate highlight scopes.
 
 ## Resources and SQL
 

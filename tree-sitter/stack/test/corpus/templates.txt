@@ -1,0 +1,105 @@
+==================
+Template command with Cyrillic substitutions
+==================
+перем результат = Command(t`${команда.format("Тестовая таблица")} where "Поле1" = :1 and "Поле2" = :2 and "Поле3" = :3 ${условие}`, 1, "p1,S,p2,D,p3,D");
+---
+
+(source_file
+  (variable_declaration
+    (keyword)
+    (variable_declarator
+      (identifier)
+      (call_expression
+        (identifier)
+        (arguments
+          (template_string
+            (template_tag)
+            (template_substitution
+              (call_expression
+                (member_expression
+                  (identifier)
+                  (identifier))
+                (arguments
+                  (string
+                    (sql_word)
+                    (sql_word)))))
+            (template_text)
+            (template_substitution
+              (identifier)))
+          (number)
+          (string
+            (sql_word)
+            (sql_word)
+            (sql_word)
+            (sql_word)
+            (sql_word)
+            (sql_word)))))))
+
+==================
+Quoted, nested and escaped templates
+==================
+var text = T"hello ${user.name} \"quoted\" $";
+var nested = т`${build(@{key: t"${value}"})} ``quoted`` $`;
+var empty = t"";
+var plain = "${not_a_template}";
+var following = 1;
+---
+
+(source_file
+  (variable_declaration
+    (keyword)
+    (variable_declarator
+      (identifier)
+      (template_string
+        (template_tag)
+        (template_text)
+        (template_substitution
+          (member_expression
+            (identifier)
+            (identifier)))
+        (template_text)
+        (escape_sequence)
+        (template_text)
+        (escape_sequence)
+        (template_text)
+        (template_text))))
+  (variable_declaration
+    (keyword)
+    (variable_declarator
+      (identifier)
+      (template_string
+        (template_tag)
+        (template_substitution
+          (call_expression
+            (identifier)
+            (arguments
+              (object
+                (pair
+                  (identifier)
+                  (template_string
+                    (template_tag)
+                    (template_substitution
+                      (identifier))))))))
+        (template_text)
+        (escape_sequence)
+        (template_text)
+        (escape_sequence)
+        (template_text)
+        (template_text))))
+  (variable_declaration
+    (keyword)
+    (variable_declarator
+      (identifier)
+      (template_string
+        (template_tag))))
+  (variable_declaration
+    (keyword)
+    (variable_declarator
+      (identifier)
+      (string
+        (sql_word))))
+  (variable_declaration
+    (keyword)
+    (variable_declarator
+      (identifier)
+      (number))))

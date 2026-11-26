@@ -5,6 +5,7 @@
 The first Stack lang extension for Zed is in development.
 
 - Added syntax highlighting, bracket matching, indentation, and outline support for Stack `.prg`, `.hdl`, and `.rpt` files.
+- Added tagged template highlighting with separate `${…}` expressions, nested templates and method calls.
 - Added embedded SQL highlighting in double-quoted and backtick Stack strings, including Stack table references and query parameters.
 - Added language support for Stack resources and dictionaries. The same Stack LSP session also handles standalone SQL files by default.
 - Added 19 Stack snippets for common constructs and queries.

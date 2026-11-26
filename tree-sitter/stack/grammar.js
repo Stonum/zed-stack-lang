@@ -36,7 +36,7 @@ module.exports = grammar({
  switch_statement: $ => seq(kw($, 'switch','выборпо'), $.parenthesized_expression, '{', repeat($.switch_clause), '}'),
  switch_clause: $ => seq(choice(seq(kw($, 'case','выбор'), $._expression, ':'), kw($, 'else','иначе')), repeat($._statement)),
  expression_statement: $ => prec.right(seq($._expression, optional(';'))),
- _expression: $ => choice($.identifier, $.number, $.date, $.time, $.string, $.boolean, $.null, $.parenthesized_expression, $.array, $.object, $.map, $.call_expression, $.member_expression, $.subscript_expression, $.binary_expression, $.assignment_expression, $.unary_expression, $.update_expression, $.conditional_expression),
+ _expression: $ => choice($.identifier, $.number, $.date, $.time, $.string, $.template_string, $.boolean, $.null, $.parenthesized_expression, $.array, $.object, $.map, $.call_expression, $.member_expression, $.subscript_expression, $.binary_expression, $.assignment_expression, $.unary_expression, $.update_expression, $.conditional_expression),
  date: $ => token(prec(3, /[0-9]{2}\.[0-9]{2}\.[0-9]{4}/)),
  time: $ => token(prec(3, /[0-9]{2}:[0-9]{2}(?::[0-9]{2})?/)),
  number: $ => /(?:0[xX][0-9a-fA-F]+|[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)/,
@@ -57,6 +57,24 @@ module.exports = grammar({
    token.immediate(/[^`\p{L}\p{M}\p{N}_]/),
   )), token.immediate('`')),
  ),
+ template_string: $ => seq(
+  alias(token(prec(1, /[tTтТ]/)), $.template_tag),
+  choice(
+   seq('"', repeat(choice(
+    $.template_substitution,
+    alias(token.immediate(/[^"\\$]+/), $.template_text),
+    alias(token.immediate(/\\[^\n]/), $.escape_sequence),
+    alias(token.immediate('$'), $.template_text),
+   )), token.immediate('"')),
+   seq('`', repeat(choice(
+    $.template_substitution,
+    alias(token.immediate(/[^`$]+/), $.template_text),
+    alias(token.immediate('``'), $.escape_sequence),
+    alias(token.immediate('$'), $.template_text),
+   )), token.immediate('`')),
+  ),
+ ),
+ template_substitution: $ => seq(token.immediate('${'), $._expression, '}'),
  _sql_fragment: $ => choice(
   $.sql_number, $.sql_word, $.sql_stack_reference, $.sql_parameter,
   // Keep Stack's comment extras from consuming string content and the closing quote.
