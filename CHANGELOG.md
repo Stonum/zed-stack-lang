@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Recognize Stack shebangs and report headers so reports with custom extensions also receive highlighting and language server features.
+- Add filename associations for `.rpt_*`, `.pa` and `.pa_*` reports to the example Zed settings, independent of their first line.
+
 - Restore embedded SQL highlighting in tagged template strings while preserving substitutions in SQL references and comments.
 
 - Fix resource and dictionary highlighting for Cyrillic and other Unicode XML names.

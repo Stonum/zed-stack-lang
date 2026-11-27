@@ -1,6 +1,7 @@
 name = "Stack"
 grammar = "stack"
 path_suffixes = ["prg", "hdl", "rpt", "PRG", "HDL", "RPT"]
+first_line_pattern = '^#![Ss][Tt][Aa][Cc][Kk]\b|^\f\f'
 line_comments = ["# "]
 autoclose_before = ";:.,=}])> \n\t"
 brackets = [

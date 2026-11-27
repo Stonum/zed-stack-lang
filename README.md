@@ -63,7 +63,9 @@ When releasing the extension, move the `Unreleased` entries under the new extens
 
 ## Grammar scope
 
-`.prg`, `.hdl`, `.rpt` and uppercase equivalents share Stack syntax. Implemented: case-insensitive Russian/English keywords, functions, classes/methods, declarations, conditionals, loops, exceptions, switch, operator precedence, calls/members/subscripts, collections, numbers/dates/times, quoted and multiline strings, comments, and RPT Form Feed headers/sections. Queries provide highlights, bracket pairs, indentation and outline. Tree-sitter recovery preserves subsequent declarations after malformed statements; missing delimiters may produce ERROR/MISSING nodes while editing.
+`.prg`, `.hdl`, `.rpt` and uppercase equivalents share Stack syntax. To recognize `.rpt_*`, `.pa` and `.pa_*` reports regardless of their contents, merge the `file_types` block from [examples/settings.json](examples/settings.json) into your Zed settings. These filename globs enable both syntax highlighting and the Stack language server; language `path_suffixes` do not support globs. The first line is an independent, additional detection route: `#!stack` (case-insensitive) or two Form Feed characters also identify Stack files, regardless of their extension. Neither marker is required when the filename matches.
+
+Implemented: case-insensitive Russian/English keywords, functions, classes/methods, declarations, conditionals, loops, exceptions, switch, operator precedence, calls/members/subscripts, collections, numbers/dates/times, quoted and multiline strings, comments, and RPT Form Feed headers/sections. Queries provide highlights, bracket pairs, indentation and outline. Tree-sitter recovery preserves subsequent declarations after malformed statements; missing delimiters may produce ERROR/MISSING nodes while editing.
 
 This first grammar is not a replacement for the LSP parser. Advanced annotations, destructuring and anonymous functions need further coverage. Resources, dictionaries, standalone SQL and snippets are described below; distribution is a later stage.
 

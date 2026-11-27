@@ -1,4 +1,7 @@
 {
+  "file_types": {
+    "Stack": ["*.[rR][pP][tT]_*", "*.[pP][aA]", "*.[pP][aA]_*"]
+  },
   "lsp": {
     "stack-lang-server": {
       "binary": {
