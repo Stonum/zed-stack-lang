@@ -1,5 +1,13 @@
 (comment) @comment
 (identifier) @variable
+; Keep report markers prominent and distinct from ordinary properties.
+; The anonymous first child is the Form Feed token (one or two characters).
+(report_header
+  _ @emphasis.strong
+  name: (report_name) @emphasis.strong)
+(report_section
+  _ @emphasis.strong
+  name: (report_name) @label)
 (number) @number
 (string) @string
 (template_string) @string

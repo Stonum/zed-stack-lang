@@ -67,6 +67,8 @@ When releasing the extension, move the `Unreleased` entries under the new extens
 
 Implemented: case-insensitive Russian/English keywords, functions, classes/methods, declarations, conditionals, loops, exceptions, switch, operator precedence, calls/members/subscripts, collections, numbers/dates/times, quoted and multiline strings, comments, and RPT Form Feed headers/sections. Queries provide highlights, bracket pairs, indentation and outline. Tree-sitter recovery preserves subsequent declarations after malformed statements; missing delimiters may produce ERROR/MISSING nodes while editing.
 
+Report names (following two Form Feed characters) use the theme's `emphasis.strong` style; section names (following one Form Feed) use `label`. The Form Feed markers in both cases have their own `emphasis.strong` captures. In One Dark, report names and markers are bold gold, while section names are blue. Exact colors and font weight depend on the active theme.
+
 This first grammar is not a replacement for the LSP parser. Advanced annotations, destructuring and anonymous functions need further coverage. Resources, dictionaries, standalone SQL and snippets are described below; distribution is a later stage.
 
 Tagged templates (`t"…"`, ``t`…` `` and the Cyrillic `т` prefix) highlight `${…}` as Stack expressions, including nested templates. Template text, expression delimiters, variables and method calls use separate highlight scopes.

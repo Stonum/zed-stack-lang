@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Highlight report names with strong emphasis and section names with the label style; give Form Feed markers their own strong emphasis, distinct from ordinary properties.
 - Recognize Stack shebangs and report headers so reports with custom extensions also receive highlighting and language server features.
 - Add filename associations for `.rpt_*`, `.pa` and `.pa_*` reports to the example Zed settings, independent of their first line.
 
