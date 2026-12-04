@@ -2,7 +2,6 @@
 /extension.wasm
 /.local/
 /docs/
-/extension.toml
 
 /grammars/
 /tree-sitter/stack/*.wasm

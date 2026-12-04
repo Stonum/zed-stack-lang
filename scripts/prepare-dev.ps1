@@ -9,12 +9,18 @@ function Invoke-SnapshotGit {
     }
 }
 
-$manifestPath = Join-Path $root 'extension.toml'
-$manifest = [System.IO.File]::ReadAllText((Join-Path $root 'extension.toml.in')).TrimEnd()
+$destination = Join-Path $root '.local/dev-extension'
+New-Item -ItemType Directory -Force -Path $destination | Out-Null
+# Keep the public manifest intact and stage a separate extension for local grammars.
+foreach ($path in @('Cargo.toml', 'Cargo.lock', 'server-release.json', 'LICENSE', 'src', 'tools', 'languages', 'snippets')) {
+    Copy-Item -LiteralPath (Join-Path $root $path) -Destination $destination -Recurse -Force
+}
+$manifestPath = Join-Path $destination 'extension.toml'
+$manifest = ([System.IO.File]::ReadAllText((Join-Path $root 'extension.toml')) -split '(?m)^\[grammars\.', 2)[0].TrimEnd()
 foreach ($language in @('stack', 'xml')) {
     $source = Join-Path $root "tree-sitter/$language"
     $repo = Join-Path $root ".local/$language-grammar.git"
-    $checkout = Join-Path $root "grammars/$language"
+    $checkout = Join-Path $destination "grammars/$language"
     if (!(Test-Path -LiteralPath (Join-Path $repo 'HEAD'))) {
         Invoke-SnapshotGit init --quiet --bare $repo
     }
@@ -41,7 +47,7 @@ foreach ($language in @('stack', 'xml')) {
     } else { $null }
     if ((Test-Path -LiteralPath $checkout) -and $origin -ne $uri) {
         $backup = Join-Path $root (".local/previous-$language-grammar-" + [guid]::NewGuid().ToString('N'))
-        $compiled = Join-Path $root "grammars/$language.wasm"
+        $compiled = Join-Path $destination "grammars/$language.wasm"
         # Verify all move targets remain inside this extension checkout.
         foreach ($target in @($checkout, $backup, $compiled)) {
             $absolute = [System.IO.Path]::GetFullPath($target)
@@ -58,4 +64,4 @@ foreach ($language in @('stack', 'xml')) {
 }
 
 [System.IO.File]::WriteAllText($manifestPath, $manifest + $nl)
-Write-Output "Install dev extension from: $root"
+Write-Output "Install dev extension from: $destination"

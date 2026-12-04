@@ -5,7 +5,7 @@
   "lsp": {
     "stack-lang-server": {
       "binary": {
-        "path": "E:/projects/rust/stack-lang-server/target/debug/stack-lang-server.exe",
+        "path": "C:/tools/stack-lang-server.exe",
         "arguments": []
       },
       "initialization_options": {

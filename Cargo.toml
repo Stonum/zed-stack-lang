@@ -2,6 +2,9 @@
 name = "zed-stack-lang"
 version = "0.1.0"
 edition = "2021"
+description = "Stack language support for Zed"
+repository = "https://github.com/Stonum/zed-stack-lang"
+license = "MIT"
 publish = false
 
 [lib]
@@ -11,6 +14,7 @@ crate-type = ["cdylib"]
 serde = { version = "1", features = ["derive"] }
 sha2 = "0.10.9"
 zed_extension_api = "=0.6.0"
+
 [workspace]
 members = ["tools"]
 default-members = ["."]

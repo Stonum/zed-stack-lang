@@ -9,8 +9,12 @@ permissions:
   contents: read
 
 jobs:
-  windows:
-    runs-on: windows-latest
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:
       run:
@@ -30,7 +34,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo test --locked --workspace
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          cargo clippy --locked --workspace --all-targets -- -D warnings
+          cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo clippy --locked --target wasm32-wasip2 -- -D warnings
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -43,20 +47,30 @@ jobs:
             cargo run --locked -p stack-dev -- $check
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
+          $publicManifestHash = (Get-FileHash -LiteralPath 'extension.toml').Hash
           ./scripts/prepare-dev.ps1
+          if ((Get-FileHash -LiteralPath 'extension.toml').Hash -ne $publicManifestHash) {
+            throw 'Dev preparation must preserve the public manifest'
+          }
           $stackGrammar = git --git-dir=.local/stack-grammar.git rev-parse HEAD
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $manifest = Get-Content -LiteralPath 'extension.toml' -Raw
+          $manifest = Get-Content -LiteralPath '.local/dev-extension/extension.toml' -Raw
           if (!$manifest.Contains("rev = `"$stackGrammar`"")) {
             throw 'The dev manifest must pin the local Stack grammar snapshot'
           }
-      - name: Smoke test the Windows LSP release
+          cargo build --locked --manifest-path .local/dev-extension/Cargo.toml --target wasm32-wasip2 --target-dir target
+      - name: Smoke test the pinned LSP release
         run: |
           $release = Get-Content -LiteralPath 'server-release.json' -Raw | ConvertFrom-Json
-          $asset = $release.assets.'windows-x64'
+          $platform = if ($IsWindows) { 'windows-x64' } else { 'linux-x64' }
+          $asset = $release.assets.$platform
           $server = Join-Path '.local' $asset.name
           Invoke-WebRequest -Uri "$($release.download_base)/$($release.tag)/$($asset.name)" -OutFile $server
           if ((Get-FileHash -LiteralPath $server -Algorithm SHA256).Hash -ne $asset.sha256) {
-            throw 'Unexpected SHA-256 for the Windows LSP release'
+            throw "Unexpected SHA-256 for the $platform LSP release"
+          }
+          if (!$IsWindows) {
+            chmod +x $server
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
           cargo run --locked -p stack-dev -- smoke $server
