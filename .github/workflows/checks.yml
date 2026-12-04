@@ -58,6 +58,14 @@ jobs:
           if (!$manifest.Contains("rev = `"$stackGrammar`"")) {
             throw 'The dev manifest must pin the local Stack grammar snapshot'
           }
+          $repositories = [regex]::Matches($manifest, '(?m)^repository = "(file:[^"]+)"\r?$')
+          if ($repositories.Count -ne 2) {
+            throw 'The dev manifest must contain two local grammar repositories'
+          }
+          foreach ($repository in $repositories) {
+            git ls-remote --exit-code $repository.Groups[1].Value HEAD
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
           cargo build --locked --manifest-path .local/dev-extension/Cargo.toml --target wasm32-wasip2 --target-dir target
       - name: Smoke test the pinned LSP release
         run: |

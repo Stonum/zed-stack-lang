@@ -36,7 +36,7 @@ foreach ($language in @('stack', 'xml')) {
         Invoke-SnapshotGit @snapshot update-ref HEAD $rev
     }
 
-    $uri = ([System.Uri]($repo.Replace('\', '/') + '/')).AbsoluteUri.TrimEnd('/')
+    $uri = [System.UriBuilder]::new('file', '', -1, $repo.Replace('\', '/')).Uri.AbsoluteUri
     $manifest += $nl + $nl + "[grammars.$language]" + $nl
     $manifest += ('repository = "{0}"' -f $uri) + $nl + ('rev = "{0}"' -f $rev)
     if ($language -eq 'xml') { $manifest += $nl + 'path = "xml"' }
