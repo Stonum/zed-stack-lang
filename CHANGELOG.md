@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
 - Add a catalog manifest with public, pinned Stack and XML grammar revisions and an MIT license for the extension.
 - Stage local development builds separately so preparing local grammars preserves the public manifest.
