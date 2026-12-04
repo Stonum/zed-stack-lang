@@ -1,23 +1,27 @@
-# Stack for Zed — remaining work
+# Stack for Zed — roadmap
 
-Catalog submission is on hold until the language-server issues are resolved and verified. The extension can be developed and tested locally in the meantime.
+Updated December 4, 2026. Local development is supported; catalog submission remains on hold pending editor acceptance and distribution preparation.
 
 ## Local extension work
 
-- A versioned fallback follows configured binary paths and PATH. The downloader and Windows CI share the development pin and checksums in [server-release.json](server-release.json). Update them once a release with the required LSP fixes passes acceptance.
-- On Windows, a clean checkout built the WASM extension, passed Rust and Tree-sitter checks, prepared the dev extension and passed the stdio smoke using the verified release binary. Automated tests cover rejecting bad downloads and reusing a valid cache without a network call.
+- **Implemented:** bilingual Stack grammar, highlighting, brackets, indentation and outline; tagged templates and embedded SQL; report headings and filename/first-line detection; RX/XDIC with Unicode XML names; standalone SQL through the shared LSP session (requires Zed's SQL extension).
+- **Snippets implemented:** 19 Stack snippets passed the pinned Zed snippet parser. Representative Function, Switch and Execute query insertion and cursor stops were tested in Zed 1.29.2; insertion of all 19 has not been tested in the editor.
+- A versioned fallback follows configured binary paths and PATH. The downloader and Windows CI share [server-release.json](server-release.json), now pinned to [v0.8.4](https://github.com/Stonum/stack-lang-server/releases/tag/v0.8.4). Both Windows x64 and Linux x64 assets were downloaded and their SHA-256 hashes checked against GitHub release metadata. Editor acceptance of this release remains pending.
+- On Windows, a clean checkout previously built the WASM extension, passed Rust and Tree-sitter checks, prepared the dev extension and passed stdio smoke. On December 4, Rust tests, formatting, native/WASM Clippy and WASM build passed again. The updated smoke passed against the downloaded v0.8.4 Windows release, including initialization progress begin/end, hover, symbols, semantic tokens, formatting, diagnostics and shutdown. Its completion response remained empty.
 - Editor acceptance remains open for a first download and an offline restart in Zed, the Linux x64 runtime, and a concrete completion result. The stdio fixture received a valid but empty completion response. Repeat the grammar, snippets, resource and SQL checks with the server candidate before catalog submission.
-- The Windows CI workflow runs build, lint, tests and dev extension preparation. A hosted run becomes available once the repository is on GitHub.
+- The Windows CI workflow runs build, lint, tests and dev extension preparation. Confirm a successful hosted run for the submission commit.
+- Advanced annotations, destructuring and anonymous functions still need further grammar coverage.
 
 ## Common language server
 
 Implement server changes in `stack-lang-server`. Keep extension-specific changes in this repository.
 
-- **Closed-file index.** The server now registers watched files. Local Windows tests verified that Zed and VS Code update closed HDL symbols and RX references after external changes, including in directories listed in `stack.ini`. The VS Code client uses the server subscription. Update the pinned server release before publishing either extension with this behavior. See the local `docs/stage6a.md` for the original reproduction.
+- **Closed-file index — implemented in v0.8.4.** The server registers watched files. Previous local Windows tests verified that Zed and VS Code update closed HDL symbols and RX references after external changes, including in directories listed in `stack.ini`. The VS Code client uses the server subscription. Repeat acceptance with the pinned release before publishing. See local `docs/stage6a.md` for the original reproduction.
 - **Workspace roots.** The server uses the roots available at startup. In the Windows test, Zed started separate server sessions for Stack files in two worktrees. A shared `stack.ini` let one session index both source roots. VS Code supplied both folders at startup. Replacing the second folder took effect on a fresh server launch. The server advertises support for initial workspace folders and does not subscribe to folder change notifications.
-- **CodeLens.** The server sends one location command for both editors. Zed can opt in with a compatible local server build. Update both extensions' pinned server release before publishing changes to CodeLens.
-- **Client parity.** Range-based SQL transformations and standard LSP work progress remain separate server tasks.
+- **CodeLens — implemented in v0.8.4, editor acceptance pending.** The server sends `editor.action.goToLocations` for both editors. This extension enables server lenses by default; Zed's `code_lens` setting controls requests and display. Verify navigation and startup refresh with the pinned release.
+- **Indexing progress — implemented in v0.8.4, editor acceptance pending.** The server uses standard `window/workDoneProgress/create` and `$/progress` begin/report/end when the client advertises support. Server integration tests cover the protocol; visible progress and cleanup in Zed still need a live check.
+- **SQL transformations — not implemented.** The VS Code selection-based transformations need range-based CodeAction + WorkspaceEdit support in the common server, with explicit namespace/direction/dollar options and documented handling of multiple selections. No equivalent Zed commands are installed.
 
 ## Deferred catalog work
 
-After server acceptance, pin the verified release, use a public HTTPS revision for the Stack grammar, add the extension license at the root, confirm the catalog ID, and manually test the exact submission commit. Submit to the catalog in a separate step.
+After acceptance of the pinned release, use a public HTTPS revision for the Stack grammar, add the extension license at the root, confirm the catalog ID and hosted CI, and manually test the exact submission commit. Keep the release manifest and changelog in sync with any further server update. Submit to the catalog in a separate step.

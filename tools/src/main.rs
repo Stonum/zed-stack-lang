@@ -336,7 +336,7 @@ fn smoke(root: &Path, source: &Path) -> Result<()> {
     let doc_uri = uri(&file)?;
     let doc = json!({"uri":doc_uri});
     let mut client = Client::start(&executable, &base, folders.clone())?;
-    let capabilities = client.request("initialize", json!({"processId":std::process::id(),"rootUri":uri(&roots[0])?,"workspaceFolders":folders,"capabilities":{"workspace":{"workspaceFolders":true,"didChangeWatchedFiles":{"dynamicRegistration":true}},"textDocument":{"hover":{"contentFormat":["markdown"]},"completion":{"completionItem":{"snippetSupport":true}}}},"initializationOptions":{"lens_enabled":false,"ini_path":""}}))?;
+    let capabilities = client.request("initialize", json!({"processId":std::process::id(),"rootUri":uri(&roots[0])?,"workspaceFolders":folders,"capabilities":{"window":{"workDoneProgress":true},"workspace":{"workspaceFolders":true,"didChangeWatchedFiles":{"dynamicRegistration":true}},"textDocument":{"hover":{"contentFormat":["markdown"]},"completion":{"completionItem":{"snippetSupport":true}}}},"initializationOptions":{"lens_enabled":false,"ini_path":""}}))?;
     if !capabilities["capabilities"]["codeLensProvider"].is_null()
         && capabilities["capabilities"]["codeLensProvider"] != false
     {
@@ -346,12 +346,23 @@ fn smoke(root: &Path, source: &Path) -> Result<()> {
         return Err("Range formatting not advertised".into());
     }
     client.notification("initialized", json!({}))?;
-    // Stack currently exposes readiness through this notification rather than LSP progress.
+    // Wait for the initialization progress created for this client.
     let deadline = Instant::now() + Duration::from_secs(15);
+    let mut progress_token = None;
+    let mut progress_started = false;
     loop {
         let message = client.receive(deadline)?;
-        if message["method"] == "custom/statusBar" && message["params"]["text"] == "" {
-            break;
+        if message["method"] == "window/workDoneProgress/create" {
+            progress_token = Some(message["params"]["token"].clone());
+        }
+        if message["method"] == "$/progress"
+            && progress_token.as_ref() == Some(&message["params"]["token"])
+        {
+            match message["params"]["value"]["kind"].as_str() {
+                Some("begin") => progress_started = true,
+                Some("end") if progress_started => break,
+                _ => {}
+            }
         }
     }
     client.notification(

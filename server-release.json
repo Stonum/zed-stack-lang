@@ -1,14 +1,14 @@
 {
   "download_base": "https://github.com/Stonum/stack-lang-server/releases/download",
-  "tag": "v0.8.3",
+  "tag": "v0.8.4",
   "assets": {
     "windows-x64": {
       "name": "stack-lang-server-win32-x64.exe",
-      "sha256": "6d01ca9b83236f2284d13988f2abb349d3e66bc9a290276d07c51782cf8e6633"
+      "sha256": "06a0e276bd6c745adf1bd931d41a18cf32714d9efda4e2872e65a9b6cf4eaf2d"
     },
     "linux-x64": {
       "name": "stack-lang-server-linux-x64",
-      "sha256": "42579da44433d5cfe46461ceaec566e2710de8485c1e5b12554b8c4f1a20a296"
+      "sha256": "e56762dbb35058f51e28d20159ce33ceec4fc93ff6be0a666d583355a446a31d"
     }
   }
 }

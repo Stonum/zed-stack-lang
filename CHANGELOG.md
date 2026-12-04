@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Pin the downloaded language server to [v0.8.4](https://github.com/Stonum/stack-lang-server/releases/tag/v0.8.4), with verified Windows x64 and Linux x64 hashes. This includes closed-file index updates, startup workspace roots, compatible CodeLens navigation and standard indexing progress. Editor acceptance of this release remains pending; see the [roadmap](ROADMAP.md).
+- Update the native LSP smoke test to wait for standard initialization progress instead of the removed custom status notification.
+
 - Highlight report names with strong emphasis and section names with the label style; give Form Feed markers their own strong emphasis, distinct from ordinary properties.
 - Recognize Stack shebangs and report headers so reports with custom extensions also receive highlighting and language server features.
 - Add filename associations for `.rpt_*`, `.pa` and `.pa_*` reports to the example Zed settings, independent of their first line.
