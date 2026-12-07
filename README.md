@@ -12,11 +12,7 @@ See [CHANGELOG.md](CHANGELOG.md) for changes.
 
 ## Installation
 
-Until the extension is published in the Zed catalog, clone this repository, run **zed: install dev extension**, and select the repository root. Zed builds the extension and downloads the grammars pinned in [extension.toml](extension.toml). Rust with the `wasm32-wasip2` target is required for a dev install:
-
-```sh
-rustup target add wasm32-wasip2
-```
+Open Zed's Extensions page, search for **Stack**, and select **Install**. Catalog installation uses a prebuilt extension. If Stack is not listed yet, use the manual installation instructions below.
 
 The extension finds the language server in this order:
 
@@ -25,6 +21,14 @@ The extension finds the language server in this order:
 3. The release pinned in [server-release.json](server-release.json), currently [v0.8.5](https://github.com/Stonum/stack-lang-server/releases/tag/v0.8.5).
 
 Automatic downloads support **Windows x64 and Linux x64**. Other platforms require a compatible local server. Downloads are verified with SHA-256; a verified cached binary is reused without network access.
+
+### Manual installation
+
+For development, testing, or installation before catalog availability, clone this repository, run **zed: install dev extension**, and select the repository root. Zed builds the extension and downloads the grammars pinned in [extension.toml](extension.toml). This installation method requires Rust with the `wasm32-wasip2` target:
+
+```sh
+rustup target add wasm32-wasip2
+```
 
 ## Configuration
 
