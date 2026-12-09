@@ -1,5 +1,5 @@
 name = "Stack Dictionary"
-grammar = "xml"
+grammar = "stack_xml"
 path_suffixes = ["xdic", "XDIC"]
 tab_size = 4
 block_comment = ["<!-- ", " -->"]

@@ -12,7 +12,7 @@ import * as c from '../common/common.mjs';
 const O = optional;
 
 export default grammar({
-  name: 'xml',
+  name: 'stack_xml',
 
   externals: $ => [
     // DTD

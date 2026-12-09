@@ -1,8 +1,8 @@
 {
   "grammars": [
     {
-      "name": "xml",
-      "scope": "source.xml",
+      "name": "stack_xml",
+      "scope": "source.stack_xml",
       "path": "xml",
       "file-types": [
         "xml",

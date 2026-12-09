@@ -1,6 +1,6 @@
 ================================================================================
 Resource with Cyrillic attributes, XML entities and punctuation
-:language(xml)
+:language(stack_xml)
 ================================================================================
 <?xml version="1.1" encoding="UTF-8"?>
 <Resource>
@@ -63,7 +63,7 @@ Resource with Cyrillic attributes, XML entities and punctuation
 
 ================================================================================
 Unicode names in elements, attributes, namespaces and references
-:language(xml)
+:language(stack_xml)
 ================================================================================
 <Ресурс xmlns:я="urn:пример"><я:Ёж е́="&сущность;">&#x41;</я:Ёж><𐀀 Имя="Юникод"/></Ресурс>
 --------------------------------------------------------------------------------
@@ -99,7 +99,7 @@ Unicode names in elements, attributes, namespaces and references
 
 ================================================================================
 Distinct non-ASCII names with the same low byte must not match
-:language(xml)
+:language(stack_xml)
 ================================================================================
 <А></Ԑ>
 --------------------------------------------------------------------------------

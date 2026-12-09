@@ -18,9 +18,10 @@ foreach ($path in @('Cargo.toml', 'Cargo.lock', 'server-release.json', 'LICENSE'
 $manifestPath = Join-Path $destination 'extension.toml'
 $manifest = ([System.IO.File]::ReadAllText((Join-Path $root 'extension.toml')) -split '(?m)^\[grammars\.', 2)[0].TrimEnd()
 foreach ($language in @('stack', 'xml')) {
+    $grammarName = if ($language -eq 'xml') { 'stack_xml' } else { $language }
     $source = Join-Path $root "tree-sitter/$language"
     $repo = Join-Path $root ".local/$language-grammar.git"
-    $checkout = Join-Path $destination "grammars/$language"
+    $checkout = Join-Path $destination "grammars/$grammarName"
     if (!(Test-Path -LiteralPath (Join-Path $repo 'HEAD'))) {
         Invoke-SnapshotGit init --quiet --bare $repo
     }
@@ -37,7 +38,7 @@ foreach ($language in @('stack', 'xml')) {
     }
 
     $uri = [System.UriBuilder]::new('file', '', -1, $repo.Replace('\', '/')).Uri.AbsoluteUri
-    $manifest += $nl + $nl + "[grammars.$language]" + $nl
+    $manifest += $nl + $nl + "[grammars.$grammarName]" + $nl
     $manifest += ('repository = "{0}"' -f $uri) + $nl + ('rev = "{0}"' -f $rev)
     if ($language -eq 'xml') { $manifest += $nl + 'path = "xml"' }
 
@@ -47,7 +48,7 @@ foreach ($language in @('stack', 'xml')) {
     } else { $null }
     if ((Test-Path -LiteralPath $checkout) -and $origin -ne $uri) {
         $backup = Join-Path $root (".local/previous-$language-grammar-" + [guid]::NewGuid().ToString('N'))
-        $compiled = Join-Path $destination "grammars/$language.wasm"
+        $compiled = Join-Path $destination "grammars/$grammarName.wasm"
         # Verify all move targets remain inside this extension checkout.
         foreach ($target in @($checkout, $backup, $compiled)) {
             $absolute = [System.IO.Path]::GetFullPath($target)

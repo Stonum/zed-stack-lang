@@ -2,7 +2,7 @@
 Invalid comment
 
 :error
-:language(xml)
+:language(stack_xml)
 ================================================================================
 
 <error>
@@ -15,7 +15,7 @@ Invalid comment
 Invalid XML declaration
 
 :error
-:language(xml)
+:language(stack_xml)
 ================================================================================
 
 <?xml is invalid?>
@@ -27,7 +27,7 @@ Invalid XML declaration
 Invalid processing instruction
 
 :error
-:language(xml)
+:language(stack_xml)
 ================================================================================
 
 <error>
@@ -40,7 +40,7 @@ Invalid processing instruction
 Invalid character data (raw)
 
 :error
-:language(xml)
+:language(stack_xml)
 ================================================================================
 
 <raw>
@@ -53,7 +53,7 @@ This is not valid: ]]>
 Invalid character data (CDATA)
 
 :error
-:language(xml)
+:language(stack_xml)
 ================================================================================
 
 <cdata>
@@ -66,7 +66,7 @@ Invalid character data (CDATA)
 Mismatched tag name
 
 :error
-:language(xml)
+:language(stack_xml)
 ================================================================================
 
 <From>Jani</from>
