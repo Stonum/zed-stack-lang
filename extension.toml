@@ -19,5 +19,5 @@ path = "tree-sitter/stack"
 
 [grammars.stack_xml]
 repository = "https://github.com/Stonum/zed-stack-lang"
-rev = "d5ae601e81d8f34631a00fa02f4d77f150142842"
+rev = "3d3d2be79e2ee765f45285d74c6cdcdf062fa4d8"
 path = "tree-sitter/xml/xml"
